@@ -1,0 +1,80 @@
+import speech_recognition as sr
+import pyttsx3
+import webbrowser as wb
+import MusicLibrary as ml
+import sys
+import os
+import re
+import threading as th
+import numpy as np
+import datetime as dt
+import pytesseract as pt 
+import requests as rq
+import subprocess as sp
+
+Sun = sr.Recognizer()
+Bol = pyttsx3.init()
+
+def speak(text):
+    Bol.say(text)
+    Bol.runAndWait()
+
+def process_command(command):
+    command = command.lower().strip()
+    
+    if "open google" in command:
+        wb.open("https://google.com")
+    elif "open youtube" in command:
+        wb.open("https://youtube.com")
+    elif "open github" in command:
+        wb.open("https://github.com")
+    elif "open map" in command or "open google maps" in command or "open googlemaps" in command:
+        wb.open("https://maps.google.com")
+    elif "open play store" in command or "open google play store" in command:
+        wb.open("https://play.google.com")
+    elif "open hotstar" in command or "open jio hotstar" in command:
+        wb.open("https://www.hotstar.com/in")
+    elif "open spotify" in command:
+        wb.open("https://www.spotify.com")
+    elif "open facebook" in command:
+        wb.open("https://www.facebook.com")
+    elif "open twitter" in command or "open x" in command:
+        wb.open("https://x.com")
+    elif "open pinterest" in command:
+        wb.open("https://www.pinterest.com")
+    elif "open instagram" in command:
+        wb.open("https://www.instagram.com")
+    elif command.lower().startswith("play"):
+        song = command.lower().split(" ")[1]
+        link = ml.music[song]
+        wb.open(link)
+    else:
+        speak("I am sorry, I didn't recognize that command.")
+
+if __name__ == "__main__":
+    speak("Initializing Jarvis...")
+    speak("Hello Sir, I am Jarvis. How can I help you?")
+    
+    while True:
+        try:
+            with sr.Microphone() as source:
+                print("Listening for wake word 'Jarvis'...")
+                audio = Sun.listen(source, timeout=6, phrase_time_limit=8)
+                word = Sun.recognize_google(audio).lower().strip()
+                
+                if "jarvis" in word:
+                    speak("Yes Sir!")
+                    with sr.Microphone() as source:
+                        print("Listening for command...")
+                        audio = Sun.listen(source, timeout=6, phrase_time_limit=20)
+                        command = Sun.recognize_google(audio)
+                        process_command(command)
+                        
+        except sr.UnknownValueError:
+            print("Could not understand audio.")
+        except sr.RequestError as e:
+            print(f"Speech recognition service error: {e}")
+        except Exception as e:
+            print(f"Unexpected error: {e}")
+
+# --- IGNORE ---# 
